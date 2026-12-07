@@ -151,3 +151,11 @@ volume:hover > scale { color: inherit; }
 volume > scale trough highlight { min-height: 12px; min-width: 12px; }
 
 volume > scale trough slider { opacity: 0; }
+
+.volume-percent-label {
+  font-weight: 700;
+  min-width: 36px;
+  margin-start: 2px;
+  margin-end: 4px;
+  opacity: 0.85;
+}

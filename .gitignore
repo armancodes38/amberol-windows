@@ -4,6 +4,8 @@
 /src/config.rs
 /Run-Amberol.bat
 /Run-Amberol.vbs
+/tools/music-downloader/save_folder.txt
+/tools/music-downloader/cookies_config.txt
 *.exe
 *.zip
 *.log

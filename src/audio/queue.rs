@@ -7,6 +7,16 @@ use gtk::{gio, glib, prelude::*, subclass::prelude::*};
 
 use crate::audio::{RepeatMode, ShuffleListModel, Song};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortOrder {
+    TitleAsc,
+    TitleDesc,
+    ArtistAsc,
+    AlbumAsc,
+    DurationAsc,
+    DurationDesc,
+}
+
 mod imp {
     use glib::{ParamSpec, ParamSpecEnum, ParamSpecObject, ParamSpecUInt, Value};
     use once_cell::sync::Lazy;
@@ -179,6 +189,61 @@ impl Queue {
         self.imp().current_pos.replace(None);
         self.imp().store.remove_all();
         self.notify("n-songs");
+    }
+
+    pub fn sort_by(&self, order: SortOrder) {
+        let current = self.current_song();
+        self.imp().store.sort(|a, b| {
+            let song_a = a.downcast_ref::<Song>().unwrap();
+            let song_b = b.downcast_ref::<Song>().unwrap();
+            match order {
+                SortOrder::TitleAsc => song_a
+                    .title()
+                    .to_lowercase()
+                    .cmp(&song_b.title().to_lowercase()),
+                SortOrder::TitleDesc => song_b
+                    .title()
+                    .to_lowercase()
+                    .cmp(&song_a.title().to_lowercase()),
+                SortOrder::ArtistAsc => song_a
+                    .artist()
+                    .to_lowercase()
+                    .cmp(&song_b.artist().to_lowercase())
+                    .then_with(|| {
+                        song_a
+                            .title()
+                            .to_lowercase()
+                            .cmp(&song_b.title().to_lowercase())
+                    }),
+                SortOrder::AlbumAsc => song_a
+                    .album()
+                    .to_lowercase()
+                    .cmp(&song_b.album().to_lowercase())
+                    .then_with(|| {
+                        song_a
+                            .title()
+                            .to_lowercase()
+                            .cmp(&song_b.title().to_lowercase())
+                    }),
+                SortOrder::DurationAsc => song_a.duration().cmp(&song_b.duration()).then_with(|| {
+                    song_a
+                        .title()
+                        .to_lowercase()
+                        .cmp(&song_b.title().to_lowercase())
+                }),
+                SortOrder::DurationDesc => {
+                    song_b.duration().cmp(&song_a.duration()).then_with(|| {
+                        song_a
+                            .title()
+                            .to_lowercase()
+                            .cmp(&song_b.title().to_lowercase())
+                    })
+                }
+            }
+        });
+        if current.is_some() {
+            self.set_current_song(current);
+        }
     }
 
     pub fn skip_song(&self, pos: u32) -> Option<Song> {

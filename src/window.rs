@@ -163,6 +163,32 @@ mod imp {
                 debug!("Window::queue.clear()");
                 win.clear_queue();
             });
+            klass.install_action(
+                "queue.sort",
+                Some(glib::VariantTy::STRING),
+                move |win, _, param| {
+                    if let Some(mode) = param.and_then(String::from_variant) {
+                        use crate::audio::SortOrder;
+                        let (order, label) = match mode.as_str() {
+                            "title-asc" => (SortOrder::TitleAsc, "Title (A → Z)"),
+                            "title-desc" => (SortOrder::TitleDesc, "Title (Z → A)"),
+                            "artist-asc" => (SortOrder::ArtistAsc, "Artist (A → Z)"),
+                            "album-asc" => (SortOrder::AlbumAsc, "Album (A → Z)"),
+                            "duration-asc" => (SortOrder::DurationAsc, "Duration (Shortest First)"),
+                            "duration-desc" => (SortOrder::DurationDesc, "Duration (Longest First)"),
+                            _ => return,
+                        };
+                        if win.playlist_shuffled() {
+                            win.set_playlist_shuffled(false);
+                        }
+                        if let Some(player) = win.player() {
+                            player.queue().sort_by(order);
+                            utils::store_playlist(player.queue());
+                            win.add_toast(format!("Sorted by {}", label));
+                        }
+                    }
+                },
+            );
             klass.install_property_action("queue.toggle", "playlist-visible");
             klass.install_property_action("queue.shuffle", "playlist-shuffled");
             klass.install_property_action("queue.select", "playlist-selection");
@@ -292,6 +318,7 @@ impl Window {
 
         win.setup_waveform();
         win.setup_actions();
+        win.setup_keyboard_shortcuts();
         win.setup_playlist();
         win.setup_drop_target();
         win.setup_provider();
@@ -350,6 +377,36 @@ impl Window {
                 }
             })
             .build()]);
+    }
+
+    fn setup_keyboard_shortcuts(&self) {
+        let controller = gtk::EventControllerKey::new();
+        controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+        controller.connect_key_pressed(clone!(@weak self as win => @default-return glib::Propagation::Proceed, move |_, key, _, modifier| {
+            let no_mods = !modifier.intersects(
+                gdk::ModifierType::CONTROL_MASK
+                    | gdk::ModifierType::ALT_MASK
+                    | gdk::ModifierType::SUPER_MASK,
+            );
+            if key == gdk::Key::space && no_mods {
+                // Allow normal space typing when the user is typing in a text/search box
+                if let Some(focus) = gtk::prelude::GtkWindowExt::focus(&win) {
+                    if focus.is::<gtk::Text>()
+                        || focus.is::<gtk::Editable>()
+                        || focus.is::<gtk::Entry>()
+                        || focus.is::<gtk::SearchEntry>()
+                    {
+                        return glib::Propagation::Proceed;
+                    }
+                }
+                if let Some(player) = win.player() {
+                    player.toggle_play();
+                }
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        }));
+        self.add_controller(controller);
     }
 
     fn setup_waveform(&self) {

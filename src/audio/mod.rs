@@ -63,7 +63,7 @@ mod waveform_generator;
 pub use player::{
     AudioPlayer, PlaybackAction, PlaybackState, RepeatMode, ReplayGainMode, SeekDirection,
 };
-pub use queue::Queue;
+pub use queue::{Queue, SortOrder};
 pub use shuffle::ShuffleListModel;
 pub use song::Song;
 pub use state::PlayerState;

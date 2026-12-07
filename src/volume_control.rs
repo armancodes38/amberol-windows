@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2022  Emmanuele Bassi
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::time::Duration;
 
 use adw::subclass::prelude::*;
 use glib::clone;
@@ -21,12 +22,18 @@ mod imp {
         #[template_child]
         pub volume_low_button: TemplateChild<gtk::Button>,
         #[template_child]
+        pub volume_percent_revealer: TemplateChild<gtk::Revealer>,
+        #[template_child]
+        pub volume_percent_label: TemplateChild<gtk::Label>,
+        #[template_child]
         pub volume_scale: TemplateChild<gtk::Scale>,
         #[template_child]
         pub volume_high_image: TemplateChild<gtk::Image>,
 
         pub toggle_mute: Cell<bool>,
         pub prev_volume: Cell<f64>,
+        pub initialized: Cell<bool>,
+        pub hide_timer: RefCell<Option<glib::SourceId>>,
     }
 
     #[glib::object_subclass]
@@ -149,10 +156,35 @@ impl VolumeControl {
                 } else {
                     this.imp().volume_low_button.set_icon_name("audio-volume-low-symbolic");
                 }
+                let pct = (value * 100.0).round() as i32;
+                this.imp().volume_percent_label.set_label(&format!("{pct}%"));
+                if this.imp().initialized.get() {
+                    this.show_volume_percent();
+                } else {
+                    this.imp().initialized.set(true);
+                }
                 this.notify("volume");
                 this.emit_by_name::<()>("volume-changed", &[&value]);
             }),
         );
+    }
+
+    fn show_volume_percent(&self) {
+        let imp = self.imp();
+        imp.volume_percent_revealer.set_reveal_child(true);
+
+        if let Some(source_id) = imp.hide_timer.borrow_mut().take() {
+            source_id.remove();
+        }
+
+        let source_id = glib::timeout_add_local_once(
+            Duration::from_millis(1300),
+            clone!(@weak self as this => move || {
+                this.imp().hide_timer.borrow_mut().take();
+                this.imp().volume_percent_revealer.set_reveal_child(false);
+            }),
+        );
+        imp.hide_timer.replace(Some(source_id));
     }
 
     fn setup_controller(&self) {

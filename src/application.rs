@@ -226,10 +226,10 @@ impl Application {
             .application_name("Amberol")
             .developer_name("Emmanuele Bassi & Arman")
             .version(VERSION)
-            .comments("Unofficial Windows port of GNOME Amberol, recreated for Windows users by Arman with AI assistance.")
+            .comments("Amberol for Windows brings the minimalist GNOME music player experience natively to Windows. Based on the open-source Amberol project by Emmanuele Bassi, adapted and maintained for Windows by Arman.")
             .developers(vec![
-                "Emmanuele Bassi (Original Creator)",
-                "Arman (Windows Port & UI Enhancements) https://github.com/armancodes38",
+                "Emmanuele Bassi (Original Author)",
+                "Arman (Windows Maintainer) https://github.com/armancodes38",
             ])
             .copyright("© 2022 Emmanuele Bassi\nWindows Port © 2026 Arman")
             .website("https://github.com/armancodes38/amberol-windows")

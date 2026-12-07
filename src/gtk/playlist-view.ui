@@ -41,6 +41,18 @@
                 <property name="halign">end</property>
                 <property name="spacing">6</property>
                 <child>
+                  <object class="GtkMenuButton" id="sort_button">
+                    <property name="menu-model">sort_menu</property>
+                    <property name="icon-name">view-sort-ascending-symbolic</property>
+                    <property name="halign">center</property>
+                    <property name="valign">center</property>
+                    <property name="tooltip-text" translatable="yes">Sort Playlist</property>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
                   <object class="GtkToggleButton" id="search_button">
                     <property name="icon-name">system-search-symbolic</property>
                     <property name="action-name">queue.search</property>
@@ -155,4 +167,40 @@
       </object>
     </child>
   </template>
+
+  <menu id="sort_menu">
+    <section>
+      <attribute name="label" translatable="yes">Sort Playlist</attribute>
+      <item>
+        <attribute name="label" translatable="yes">Title (A → Z)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">title-asc</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Title (Z → A)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">title-desc</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Artist (A → Z)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">artist-asc</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Album (A → Z)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">album-asc</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Duration (Shortest First)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">duration-asc</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Duration (Longest First)</attribute>
+        <attribute name="action">queue.sort</attribute>
+        <attribute name="target">duration-desc</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

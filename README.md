@@ -4,7 +4,7 @@
 
 # Amberol for Windows
 
-**A small, minimalist, and beautifully adaptive music player — brought from GNOME to Windows.**
+**A small, minimalist, and beautifully adaptive music player — brought natively from GNOME to Windows.**
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/armancodes38/amberol-windows/releases/latest)
 [![Built with Rust](https://img.shields.io/badge/Rust-GTK4%20%2B%20Libadwaita-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
@@ -13,17 +13,17 @@
 
 <br/>
 
-[**Download Windows Installer**](#-download--install-windows) · [**Screenshots**](#-screenshots) · [**What's New for Windows**](#-whats-new-in-the-windows-port) · [**Build from Source**](#-building-from-source-on-windows) · [**Credits**](#-credits--attribution)
+[**Download Installer**](#-download--install-windows) · [**Screenshots**](#-screenshots) · [**Features**](#-windows-edition-highlights) · [**Companion Music Downloader**](#-companion-music-downloader-tool) · [**Build from Source**](#-building-from-source-on-windows) · [**Credits**](#-credits--attribution)
 
 </div>
 
 ---
 
-## ✨ About
+## ✨ Overview
 
-**Amberol** is a minimalist local music player originally created for GNOME by **Emmanuele Bassi**. It doesn't clutter your screen with music library databases, lyric scrapers, or bloated menus — *it plays your music, looks stunning doing it, and stays out of your way.*
+**Amberol** is a minimalist local music player originally created for GNOME by **Emmanuele Bassi**. Designed to stay out of your way, it focuses purely on playing your local music library with rich adaptive visuals and zero clutter.
 
-This repository is an **unofficial Windows port & enhancement** created by [**Arman (@armancodes38)**](https://github.com/armancodes38) with AI assistance, bringing the native **Rust + GTK4 + Libadwaita + GStreamer** Amberol experience to Windows 10 & Windows 11 users with a single-click installer.
+**Amberol for Windows** adapts and maintains the native **Rust + GTK4 + Libadwaita + GStreamer** application for Windows 10 and Windows 11, complete with Windows desktop refinements, live UI scaling, playlist sorting, independent persistent software volume, and a single-click installer — maintained by [**Arman (@armancodes38)**](https://github.com/armancodes38).
 
 ---
 
@@ -53,16 +53,18 @@ This repository is an **unofficial Windows port & enhancement** created by [**Ar
 
 ---
 
-## 🚀 What's New in the Windows Port
+## 🚀 Windows Edition Highlights
 
 | Feature | Description |
 | :--- | :--- |
-| 🎨 **Adaptive Cover Art Colors** | Automatically extracts your track's album art palette and blends a smooth gradient background. |
-| 🌊 **Interactive Waveform Scrubber** | Generates a live audio waveform via GStreamer so you can scrub through tracks visually. |
-| 🔍 **Live UI Size Setting** | Built-in **UI Size** menu (`Compact 100%`, `Comfortable 120%`, `Large 140%` default, `Extra Large 160%`) — resizes text, cover art, waveform, and controls live without restarting. |
-| 📦 **Native Windows Installer** | Clean `Amberol-Setup.exe` (~60 MB) with Start Menu & Desktop shortcuts, embedded Amberol app icon, and a proper Windows uninstaller — no MSYS2 or terminal required. |
-| ⚡ **Zero-Console Direct `.exe`** | Launches directly as a native Windows GUI executable with self-configuring runtime paths. |
-| 🎵 **Broad Format Support** | Plays MP3, FLAC, OGG/Vorbis, Opus, M4A/AAC, WAV, and more via bundled GStreamer plugins + ReplayGain support. |
+| 🎨 **Adaptive Cover Art Gradient** | Extracts your current track's album art color palette and blends a smooth, dynamic gradient across the window. |
+| 🌊 **Interactive Waveform Scrubber** | Generates a live audio waveform via GStreamer for smooth visual seeking. |
+| 🔍 **Live UI Size Presets** | Built-in **UI Size** menu (`Compact 100%`, `Comfortable 120%`, `Large 140%` default, `Extra Large 160%`) — scales text, cover art, waveform, and controls live without restarting. |
+| 🔊 **Independent Persistent Volume & Animated HUD** | Uses GStreamer software volume so track changes never reset to Windows system volume, persists your volume across restarts, and reveals a minimal animated percentage indicator while adjusting. |
+| 🗂️ **Sidebar Playlist Sorting** | Sort your queue directly from the playlist header by **Title (A–Z / Z–A)**, **Artist**, **Album**, or **Duration (Shortest / Longest)** while keeping the active song playing seamlessly. |
+| ⌨️ **Instant Spacebar Play / Pause** | Press `Space` anywhere in the app (outside the search box) to play or pause immediately. |
+| 📦 **Native Windows Setup Installer** | Clean `Amberol-Setup.exe` (~60 MB) with Start Menu & Desktop shortcuts, embedded multi-resolution app icon, and a standard Windows uninstaller. |
+| 🎵 **Broad Audio Format Support** | Plays Opus, FLAC, MP3, M4A/AAC, OGG/Vorbis, WAV, and more via bundled GStreamer plugins with ReplayGain support. |
 
 ---
 
@@ -70,8 +72,18 @@ This repository is an **unofficial Windows port & enhancement** created by [**Ar
 
 1. Go to the [**Latest Release**](https://github.com/armancodes38/amberol-windows/releases/latest).
 2. Download **`Amberol-Setup.exe`** (or **`Amberol-Windows-Setup.zip`** and extract it).
-3. Double-click **`Amberol-Setup.exe`** to install Amberol (works per-user without admin rights, or system-wide).
-4. Launch **Amberol** from your Start Menu or Desktop, then drag & drop your music folder or songs!
+3. Run **`Amberol-Setup.exe`** to install Amberol (supports per-user install without admin rights, or system-wide).
+4. Launch **Amberol** from your Start Menu or Desktop and drag & drop your music folder or audio files!
+
+---
+
+## 🎧 Companion Music Downloader Tool
+
+Included in the [Releases](https://github.com/armancodes38/amberol-windows/releases/latest) (and under [`tools/music-downloader/`](./tools/music-downloader)) is **`Amberol-Music-Downloader.zip`** — an optional, lightweight companion utility for saving permitted audio tracks or playlists from YouTube Music / YouTube formatted cleanly for Amberol:
+
+* **Ready for Any Windows 10/11 PC:** On first launch, automatically checks for `yt-dlp`, `FFmpeg`, and `Node.js` and offers a 1-click automatic install via Windows `winget` if any are missing.
+* **Amberol-Ready Metadata & Cover Art:** Saves high-efficiency `.opus` audio with embedded `1:1` square album art and clean `Artist / Album / Title` tags so tracks display adaptive gradients right away.
+* **Single Songs & Full Playlists:** Defaults to your Windows `Music` folder (or any custom folder via `[F]`), detects playlists automatically, and supports optional browser/`cookies.txt` sign-in (`[C]`) and 1-click `yt-dlp` updates (`[U]`).
 
 ---
 
@@ -79,7 +91,7 @@ This repository is an **unofficial Windows port & enhancement** created by [**Ar
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Ctrl + P` | Play / Pause |
+| `Space` or `Ctrl + P` | Play / Pause |
 | `Ctrl + N` / `Ctrl + B` | Next / Previous track |
 | `Ctrl + Right` / `Ctrl + Left` | Seek forward / backward 10s |
 | `Ctrl + S` / `Ctrl + A` | Add song / Add folder |
@@ -122,15 +134,15 @@ meson install -C _build
 
 # 3. Create standalone Windows bundle & Inno Setup installer
 bash bundle.sh
-# Then compile installer/amberol.iss with Inno Setup 6 (ISCC.exe)
+# Compile installer/amberol.iss with Inno Setup 6 (ISCC.exe)
 ```
 
 ---
 
 ## 🤝 Credits & Attribution
 
-* **Original Project & Creator:** [GNOME Amberol](https://gitlab.gnome.org/World/amberol) by **Emmanuele Bassi** (also mirrored at [adamjatim/amberol](https://github.com/adamjatim/amberol)).
-* **Windows Port, UI Scaling & Packaging:** [**Arman (@armancodes38)**](https://github.com/armancodes38), built with AI assistance (**Google Antigravity**).
+* **Original Author & Upstream Project:** [GNOME Amberol](https://gitlab.gnome.org/World/amberol) by **Emmanuele Bassi** (mirrored at [adamjatim/amberol](https://github.com/adamjatim/amberol)).
+* **Windows Adaptation, UI Refinements & Packaging:** Maintained by [**Arman (@armancodes38)**](https://github.com/armancodes38).
 
 ---
 
