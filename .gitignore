@@ -1,0 +1,9 @@
+/_build/
+/_install/
+/target/
+/src/config.rs
+/Run-Amberol.bat
+/Run-Amberol.vbs
+*.exe
+*.zip
+*.log
