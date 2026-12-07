@@ -1,6 +1,6 @@
 ; Inno Setup Script for Amberol (Windows Port)
 #define MyAppName "Amberol"
-#define MyAppVersion "2024.2"
+#define MyAppVersion "2024.2.1"
 #define MyAppPublisher "Arman (Windows Port of GNOME Amberol)"
 #define MyAppURL "https://github.com/armancodes38/amberol-windows"
 #define MyAppExeName "amberol.exe"

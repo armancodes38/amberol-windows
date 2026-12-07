@@ -9,7 +9,7 @@ use std::{
 
 use async_channel::{Receiver, Sender};
 use glib::clone;
-use gtk::glib;
+use gtk::{gio::prelude::SettingsExt, glib};
 use log::{debug, error};
 
 use crate::{
@@ -149,6 +149,12 @@ impl AudioPlayer {
 
         let queue = Queue::default();
         let state = PlayerState::default();
+
+        let saved_volume = crate::utils::settings_manager()
+            .double("volume")
+            .clamp(0.0, 1.0);
+        state.set_volume(saved_volume);
+        backend.set_volume(saved_volume);
 
         let res = Rc::new(Self {
             app_sender,
@@ -475,7 +481,10 @@ impl AudioPlayer {
     }
 
     pub fn set_volume(&self, volume: f64) {
-        self.backend.set_volume(volume);
+        let clamped = volume.clamp(0.0, 1.0);
+        self.state.set_volume(clamped);
+        self.backend.set_volume(clamped);
+        let _ = crate::utils::settings_manager().set_double("volume", clamped);
     }
 
     pub fn toggle_repeat_mode(&self) {

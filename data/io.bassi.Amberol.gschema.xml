@@ -24,5 +24,8 @@
 	  <key name="ui-scale" type="i">
 	    <default>140</default>
 	  </key>
+	  <key name="volume" type="d">
+	    <default>1.0</default>
+	  </key>
 	</schema>
 </schemalist>

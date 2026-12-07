@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2022  Emmanuele Bassi
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    Arc,
+};
+
 use async_channel::Sender;
 use glib::clone;
 use gst::prelude::*;
@@ -14,6 +19,7 @@ pub struct GstBackend {
     sender: Sender<PlaybackAction>,
     gst_player: gst_player::Player,
     replaygain: Option<GstReplayGain>,
+    desired_linear_volume: Arc<AtomicU64>,
 }
 
 #[derive(Debug)]
@@ -75,10 +81,29 @@ impl GstBackend {
         config.set_position_update_interval(250);
         gst_player.set_config(config).unwrap();
 
+        // Force software volume on Windows so WASAPI/DirectSound sinks never
+        // override the in-app volume slider with the system volume on track changes.
+        #[cfg(target_os = "windows")]
+        {
+            const GST_PLAY_FLAG_SOFT_VOLUME: u32 = 1 << 4;
+            let pipeline = gst_player.pipeline();
+            let flags = pipeline.property_value("flags");
+            if let Ok(raw) = flags.get::<u32>() {
+                pipeline.set_property_from_value(
+                    "flags",
+                    &(raw | GST_PLAY_FLAG_SOFT_VOLUME).to_value(),
+                );
+            } else {
+                // GstPlayFlags is a GFlags type; set via nick string if u32 cast isn't direct
+                let _ = pipeline.set_property_from_str("flags", "audio+soft-volume");
+            }
+        }
+
         let res = Self {
             sender,
             gst_player,
             replaygain: GstReplayGain::new().ok(),
+            desired_linear_volume: Arc::new(AtomicU64::new(1.0_f64.to_bits())),
         };
 
         res.setup_signals();
@@ -109,8 +134,23 @@ impl GstBackend {
             }),
         );
 
+        let desired_vol = self.desired_linear_volume.clone();
         self.gst_player.connect_volume_changed(
             clone!(@strong self.sender as sender => move |player| {
+                #[cfg(target_os = "windows")]
+                {
+                    let target = f64::from_bits(desired_vol.load(Ordering::Relaxed));
+                    if (player.volume() - target).abs() > 0.001 {
+                        debug!(
+                            "Ignoring spurious Windows sink volume {} and re-applying {}",
+                            player.volume(),
+                            target
+                        );
+                        player.set_volume(target);
+                        return;
+                    }
+                }
+                let _ = &desired_vol;
                 let volume = gst_audio::StreamVolume::convert_volume(
                     gst_audio::StreamVolumeFormat::Linear,
                     gst_audio::StreamVolumeFormat::Cubic,
@@ -121,12 +161,35 @@ impl GstBackend {
                 }
             }),
         );
+
+        let desired_vol_uri = self.desired_linear_volume.clone();
+        self.gst_player.connect_uri_loaded(move |player, _| {
+            let target = f64::from_bits(desired_vol_uri.load(Ordering::Relaxed));
+            if (player.volume() - target).abs() > 0.001 {
+                player.set_volume(target);
+            }
+        });
+
+        let desired_vol_state = self.desired_linear_volume.clone();
+        self.gst_player.connect_state_changed(move |player, state| {
+            if matches!(
+                state,
+                gst_player::PlayerState::Playing | gst_player::PlayerState::Buffering
+            ) {
+                let target = f64::from_bits(desired_vol_state.load(Ordering::Relaxed));
+                if (player.volume() - target).abs() > 0.001 {
+                    player.set_volume(target);
+                }
+            }
+        });
     }
 
     pub fn set_song_uri(&self, uri: Option<&str>) {
         // FIXME: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/1124
         if uri.is_some() {
             self.gst_player.set_uri(uri);
+            let target = f64::from_bits(self.desired_linear_volume.load(Ordering::Relaxed));
+            self.gst_player.set_volume(target);
         }
     }
 
@@ -161,6 +224,8 @@ impl GstBackend {
     }
 
     pub fn play(&self) {
+        let target = f64::from_bits(self.desired_linear_volume.load(Ordering::Relaxed));
+        self.gst_player.set_volume(target);
         self.gst_player.play();
     }
 
@@ -179,6 +244,8 @@ impl GstBackend {
             volume,
         );
         debug!("Setting volume to: {}", &linear_volume);
+        self.desired_linear_volume
+            .store(linear_volume.to_bits(), Ordering::Relaxed);
         self.gst_player.set_volume(linear_volume);
     }
 
