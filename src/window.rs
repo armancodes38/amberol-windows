@@ -163,6 +163,10 @@ mod imp {
                 debug!("Window::queue.clear()");
                 win.clear_queue();
             });
+            klass.install_action("queue.refresh", None, move |win, _, _| {
+                debug!("Window::queue.refresh()");
+                win.refresh_music_folders();
+            });
             klass.install_action(
                 "queue.sort",
                 Some(glib::VariantTy::STRING),
@@ -320,6 +324,7 @@ impl Window {
         win.setup_actions();
         win.setup_keyboard_shortcuts();
         win.setup_playlist();
+        crate::sidebar_views::setup_sidebar_views(&win);
         win.setup_drop_target();
         win.setup_provider();
         let initial_scale = win.imp().settings.int("ui-scale").clamp(100, 160) as u32;
@@ -333,7 +338,11 @@ impl Window {
         win
     }
 
-    fn player(&self) -> Option<Rc<AudioPlayer>> {
+    pub fn playlist_view(&self) -> PlaylistView {
+        self.imp().playlist_view.get()
+    }
+
+    pub fn player(&self) -> Option<Rc<AudioPlayer>> {
         if let Some(app) = self.application() {
             let player = app
                 .downcast::<crate::application::Application>()
@@ -435,8 +444,11 @@ impl Window {
 
     fn restore_window_state(&self) {
         let settings = utils::settings_manager();
-        let width = settings.int("window-width");
-        let height = settings.int("window-height");
+        let scale = settings.int("ui-scale").clamp(100, 160) as f64 / 100.0;
+        let min_w = (760.0 * scale).round() as i32;
+        let min_h = (540.0 * scale).round() as i32;
+        let width = settings.int("window-width").max(min_w);
+        let height = settings.int("window-height").max(min_h);
         self.set_default_size(width, height);
     }
 
@@ -451,6 +463,7 @@ impl Window {
         if let Some(p) = self.player() {
             p.clear_queue();
         }
+        let _ = utils::settings_manager().set_strv("music-folders", &[] as &[&str]);
     }
 
     fn playlist_visible(&self) -> bool {
@@ -564,10 +577,109 @@ impl Window {
                 if files.n_items() == 0 {
                     win.add_toast(i18n("Unable to access files"));
                 } else {
+                    win.record_music_folders(&files);
                     win.add_files_to_queue(&files);
                 }
             }
         }));
+    }
+
+    fn record_music_folders(&self, files: &gio::ListModel) {
+        let settings = utils::settings_manager();
+        let queue_empty = self.player().map(|p| p.queue().is_empty()).unwrap_or(true);
+        let mut tracked: Vec<String> = if queue_empty {
+            Vec::new()
+        } else {
+            settings
+                .strv("music-folders")
+                .iter()
+                .map(|s| s.to_string())
+                .collect()
+        };
+        for i in 0..files.n_items() {
+            if let Some(obj) = files.item(i) {
+                if let Ok(file) = obj.downcast::<gio::File>() {
+                    if let Some(path) = file.path() {
+                        let p = path.to_string_lossy().to_string();
+                        if !tracked.iter().any(|x| x.eq_ignore_ascii_case(&p)) {
+                            tracked.push(p);
+                        }
+                    }
+                }
+            }
+        }
+        let refs: Vec<&str> = tracked.iter().map(|s| s.as_str()).collect();
+        let _ = settings.set_strv("music-folders", refs);
+    }
+
+    fn refresh_music_folders(&self) {
+        use std::collections::HashSet;
+        use std::path::PathBuf;
+
+        let Some(player) = self.player() else {
+            return;
+        };
+        let queue = player.queue();
+
+        let mut existing_paths: HashSet<String> = HashSet::new();
+        let mut folders: Vec<PathBuf> = Vec::new();
+
+        // Always derive active folders from the songs currently in the queue
+        // so old folders from previous sessions are never accidentally re-imported.
+        for i in 0..queue.n_songs() {
+            if let Some(song) = queue.song_at(i) {
+                if let Some(p) = song.file().path() {
+                    existing_paths.insert(p.to_string_lossy().to_lowercase());
+                    if let Some(parent) = p.parent() {
+                        let parent_buf = parent.to_path_buf();
+                        if parent_buf.is_dir() && !folders.iter().any(|f| f == &parent_buf) {
+                            folders.push(parent_buf);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fall back to saved music-folders only if the queue is currently empty
+        if folders.is_empty() {
+            folders = utils::settings_manager()
+                .strv("music-folders")
+                .iter()
+                .map(|s| PathBuf::from(s.as_str()))
+                .filter(|p| p.is_dir())
+                .collect();
+        }
+
+        if folders.is_empty() {
+            self.add_toast("No music folder loaded yet".to_string());
+            return;
+        }
+
+        let mut new_files: Vec<gio::File> = Vec::new();
+        for folder in &folders {
+            let gfolder = gio::File::for_path(folder);
+            for file in utils::load_files_from_folder(&gfolder, false) {
+                if let Some(p) = file.path() {
+                    let key = p.to_string_lossy().to_lowercase();
+                    if !existing_paths.contains(&key) {
+                        existing_paths.insert(key);
+                        new_files.push(file);
+                    }
+                }
+            }
+        }
+
+        if new_files.is_empty() {
+            self.add_toast("Playlist is already up to date".to_string());
+        } else {
+            let count = new_files.len();
+            self.queue_songs(new_files);
+            self.add_toast(if count == 1 {
+                "Added 1 new song".to_string()
+            } else {
+                format!("Added {} new songs", count)
+            });
+        }
     }
 
     fn restore_playlist(&self) {
@@ -1019,7 +1131,128 @@ impl Window {
             .playlist_view
             .playlist_searchbar()
             .set_key_capture_widget(Some(self.upcast_ref::<gtk::Widget>()));
+
+        let centered_once = Rc::new(Cell::new(false));
+        self.connect_map(clone!(@weak self as win, @strong centered_once => move |_| {
+            if !centered_once.replace(true) {
+                win.center_window_on_screen();
+                glib::idle_add_local_once(clone!(@weak win => move || {
+                    win.center_window_on_screen();
+                }));
+                glib::timeout_add_local_once(
+                    std::time::Duration::from_millis(60),
+                    clone!(@weak win => move || {
+                        win.center_window_on_screen();
+                    }),
+                );
+            }
+        }));
     }
+
+    #[cfg(target_os = "windows")]
+    fn center_window_on_screen(&self) {
+        use std::ffi::c_void;
+
+        if self.is_maximized() {
+            return;
+        }
+
+        #[repr(C)]
+        #[derive(Default, Copy, Clone)]
+        struct Rect {
+            left: i32,
+            top: i32,
+            right: i32,
+            bottom: i32,
+        }
+
+        #[repr(C)]
+        struct MonitorInfo {
+            cb_size: u32,
+            rc_monitor: Rect,
+            rc_work: Rect,
+            dw_flags: u32,
+        }
+
+        extern "C" {
+            fn gdk_win32_surface_get_handle(surface: *mut c_void) -> *mut c_void;
+        }
+
+        #[link(name = "user32")]
+        extern "system" {
+            fn IsZoomed(hwnd: *mut c_void) -> i32;
+            fn GetWindowRect(hwnd: *mut c_void, rect: *mut Rect) -> i32;
+            fn MonitorFromWindow(hwnd: *mut c_void, dw_flags: u32) -> *mut c_void;
+            fn GetMonitorInfoW(hmonitor: *mut c_void, lpmi: *mut MonitorInfo) -> i32;
+            fn SetWindowPos(
+                hwnd: *mut c_void,
+                hwnd_insert_after: *mut c_void,
+                x: i32,
+                y: i32,
+                cx: i32,
+                cy: i32,
+                u_flags: u32,
+            ) -> i32;
+        }
+
+        if let Some(surface) = self.native().and_then(|n| n.surface()) {
+            unsafe {
+                let hwnd = gdk_win32_surface_get_handle(surface.as_ptr() as *mut c_void);
+                if hwnd.is_null() || IsZoomed(hwnd) != 0 {
+                    return;
+                }
+
+                let mut rect = Rect::default();
+                if GetWindowRect(hwnd, &mut rect) == 0 {
+                    return;
+                }
+
+                const MONITOR_DEFAULTTOPRIMARY: u32 = 0x0000_0001;
+                let hmon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
+                if hmon.is_null() {
+                    return;
+                }
+
+                let mut mi = MonitorInfo {
+                    cb_size: std::mem::size_of::<MonitorInfo>() as u32,
+                    rc_monitor: Rect::default(),
+                    rc_work: Rect::default(),
+                    dw_flags: 0,
+                };
+                if GetMonitorInfoW(hmon, &mut mi) == 0 {
+                    return;
+                }
+
+                let win_w = rect.right - rect.left;
+                let win_h = rect.bottom - rect.top;
+                let work_w = mi.rc_work.right - mi.rc_work.left;
+                let work_h = mi.rc_work.bottom - mi.rc_work.top;
+
+                if win_w <= 0 || win_h <= 0 || work_w <= 0 || work_h <= 0 {
+                    return;
+                }
+
+                let x = mi.rc_work.left + (work_w - win_w) / 2;
+                let y = mi.rc_work.top + (work_h - win_h) / 2;
+
+                const SWP_NOSIZE: u32 = 0x0001;
+                const SWP_NOZORDER: u32 = 0x0004;
+                const SWP_NOACTIVATE: u32 = 0x0010;
+                SetWindowPos(
+                    hwnd,
+                    std::ptr::null_mut(),
+                    x,
+                    y,
+                    0,
+                    0,
+                    SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    fn center_window_on_screen(&self) {}
 
     // The initial state of the playback actions
     fn set_initial_state(&self) {
@@ -1398,7 +1631,13 @@ impl Window {
         imp.position_box.set_width_request(bar_w);
         imp.time_box.set_width_request(bar_w);
         imp.playback_control.set_ui_scale(scale);
-        imp.split_view.set_max_sidebar_width((330.0 * scale).round());
+        imp.split_view.set_max_sidebar_width((310.0 * scale).round());
+        let min_w = (760.0 * scale).round() as i32;
+        let min_h = (540.0 * scale).round() as i32;
+        let (cur_w, cur_h) = self.default_size();
+        if cur_w < min_w || cur_h < min_h {
+            self.set_default_size(cur_w.max(min_w), cur_h.max(min_h));
+        }
         imp.song_cover.album_image().queue_resize();
         imp.song_cover.queue_resize();
         imp.waveform_view.queue_resize();

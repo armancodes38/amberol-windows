@@ -7,10 +7,10 @@
   </enum>
 	<schema id="io.bassi.Amberol" path="/io/bassi/Amberol/">
 	  <key name="window-width" type="i">
-	    <default>960</default>
+	    <default>1080</default>
 	  </key>
 	  <key name="window-height" type="i">
-	    <default>720</default>
+	    <default>760</default>
 	  </key>
 	  <key name="enable-recoloring" type="b">
 	    <default>true</default>
@@ -26,6 +26,9 @@
 	  </key>
 	  <key name="volume" type="d">
 	    <default>1.0</default>
+	  </key>
+	  <key name="music-folders" type="as">
+	    <default>[]</default>
 	  </key>
 	</schema>
 </schemalist>

@@ -125,15 +125,17 @@ mod imp {
                 let w;
                 let h;
                 if ratio > 1.0 {
+                    // Fill height and center-crop left/right edges cleanly
+                    h = height;
+                    w = height * ratio;
+                } else {
+                    // Fill width and center-crop top/bottom edges cleanly
                     w = width;
                     h = width / ratio;
-                } else {
-                    w = height * ratio;
-                    h = height;
                 }
 
-                let x = (width - w.ceil()) / 2.0;
-                let y = (height - h).floor() / 2.0;
+                let x = (width - w) / 2.0;
+                let y = (height - h) / 2.0;
 
                 snapshot.save();
                 snapshot.scale(1.0 / scale_factor as f32, 1.0 / scale_factor as f32);

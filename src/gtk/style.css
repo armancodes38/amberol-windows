@@ -159,3 +159,47 @@ volume > scale trough slider { opacity: 0; }
   margin-end: 4px;
   opacity: 0.85;
 }
+
+button.repeat-active {
+  background-color: alpha(currentColor, 0.22);
+  color: @accent_color;
+}
+
+.sidebar-tabs {
+  margin: 0 12px 8px 12px;
+}
+
+.sidebar-tabs button {
+  padding: 5px 10px;
+  font-size: 88%;
+  font-weight: 600;
+}
+
+.sidebar-subbar {
+  padding: 6px 12px;
+}
+
+.sidebar-list-row {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.alpha-index-bar {
+  padding: 4px 3px 4px 2px;
+}
+
+.alpha-index-btn {
+  min-width: 18px;
+  min-height: 16px;
+  padding: 0 2px;
+  margin: 0;
+  font-size: 72%;
+  font-weight: 700;
+  border-radius: 4px;
+  opacity: 0.72;
+}
+
+.alpha-index-btn:hover {
+  opacity: 1.0;
+  background-color: alpha(currentColor, 0.14);
+}

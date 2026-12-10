@@ -111,14 +111,17 @@ impl PlaybackControl {
         match repeat_mode {
             RepeatMode::Consecutive => {
                 repeat_button.set_icon_name("media-playlist-consecutive-symbolic");
+                repeat_button.remove_css_class("repeat-active");
                 repeat_button.set_tooltip_text(Some(&i18n("Enable Repeat")));
             }
             RepeatMode::RepeatAll => {
                 repeat_button.set_icon_name("media-playlist-repeat-symbolic");
+                repeat_button.add_css_class("repeat-active");
                 repeat_button.set_tooltip_text(Some(&i18n("Repeat All Songs")));
             }
             RepeatMode::RepeatOne => {
                 repeat_button.set_icon_name("media-playlist-repeat-song-symbolic");
+                repeat_button.add_css_class("repeat-active");
                 repeat_button.set_tooltip_text(Some(&i18n("Repeat the Current Song")));
             }
         }

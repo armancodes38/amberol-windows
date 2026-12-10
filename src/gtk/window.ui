@@ -5,7 +5,8 @@
     <property name="handle-menubar-accel">true</property>
     <property name="width-request">360</property>
     <property name="height-request">660</property>
-    <property name="default-width">800</property>
+    <property name="default-width">1080</property>
+    <property name="default-height">760</property>
     <property name="content">
       <object class="GtkWindowHandle">
         <child>
@@ -91,8 +92,9 @@
                         <property name="name">main-view</property>
                         <property name="child">
                           <object class="AdwOverlaySplitView" id="split_view">
-                            <property name="max-sidebar-width">330</property>
-                            <property name="sidebar-width-fraction">0.4</property>
+                            <property name="min-sidebar-width">240</property>
+                            <property name="max-sidebar-width">360</property>
+                            <property name="sidebar-width-fraction">0.38</property>
 
                             <property name="content">
                               <object class="AdwToolbarView">
@@ -208,7 +210,7 @@
     </property>
     <child>
       <object class="AdwBreakpoint">
-        <condition>max-width: 560sp</condition>
+        <condition>max-width: 520sp</condition>
         <setter object="split_view" property="collapsed">True</setter>
       </object>
     </child>

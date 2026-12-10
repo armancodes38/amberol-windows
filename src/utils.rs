@@ -54,22 +54,21 @@ pub fn load_cover_texture(buffer: &glib::Bytes) -> Option<gdk_pixbuf::Pixbuf> {
     if let Ok(pixbuf) = gdk_pixbuf::Pixbuf::from_stream(&stream, gio::Cancellable::NONE) {
         let width = pixbuf.width();
         let height = pixbuf.height();
-        let ratio = width as f32 / height as f32;
+        let side = width.min(height);
+        let x = (width - side) / 2;
+        let y = (height - side) / 2;
 
-        let w: i32;
-        let h: i32;
+        debug!(
+            "Cover size {width} x {height} -> center-cropped square {side} x {side} -> scaled {COVER_SIZE} x {COVER_SIZE}"
+        );
 
-        if ratio > 1.0 {
-            w = COVER_SIZE;
-            h = (COVER_SIZE as f32 / ratio) as i32;
+        let cropped = if width != height && side > 0 {
+            pixbuf.new_subpixbuf(x, y, side, side)
         } else {
-            w = (COVER_SIZE as f32 * ratio) as i32;
-            h = COVER_SIZE;
-        }
+            pixbuf
+        };
 
-        debug!("Cover size {width} x {height} (ratio: {ratio}), scaled: {w} x {h}");
-
-        pixbuf.scale_simple(w, h, gdk_pixbuf::InterpType::Nearest)
+        cropped.scale_simple(COVER_SIZE, COVER_SIZE, gdk_pixbuf::InterpType::Bilinear)
     } else {
         warn!("Unable to load cover art");
         None

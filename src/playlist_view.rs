@@ -30,6 +30,54 @@ mod imp {
         pub playlist_searchbar: TemplateChild<gtk::SearchBar>,
         #[template_child]
         pub playlist_searchentry: TemplateChild<gtk::SearchEntry>,
+
+        // Navigation tabs & stack
+        #[template_child]
+        pub tab_all_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub tab_playlists_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub tab_artists_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub sidebar_stack: TemplateChild<gtk::Stack>,
+
+        // Playlists sub-views
+        #[template_child]
+        pub playlists_stack: TemplateChild<gtk::Stack>,
+        #[template_child]
+        pub create_playlist_empty_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub new_playlist_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub playlists_listbox: TemplateChild<gtk::ListBox>,
+        #[template_child]
+        pub playlist_back_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub playlist_detail_title: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub playlist_add_songs_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub playlist_play_all_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub playlist_songs_listbox: TemplateChild<gtk::ListBox>,
+
+        // Artists sub-views
+        #[template_child]
+        pub artists_stack: TemplateChild<gtk::Stack>,
+        #[template_child]
+        pub artists_scrolled: TemplateChild<gtk::ScrolledWindow>,
+        #[template_child]
+        pub artists_listbox: TemplateChild<gtk::ListBox>,
+        #[template_child]
+        pub artists_alpha_bar: TemplateChild<gtk::Box>,
+        #[template_child]
+        pub artist_back_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub artist_detail_title: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub artist_play_all_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub artist_songs_listbox: TemplateChild<gtk::ListBox>,
     }
 
     #[glib::object_subclass]
@@ -124,6 +172,90 @@ impl PlaylistView {
 
     pub fn playlist_searchentry(&self) -> gtk::SearchEntry {
         self.imp().playlist_searchentry.get()
+    }
+
+    pub fn tab_all_button(&self) -> gtk::ToggleButton {
+        self.imp().tab_all_button.get()
+    }
+
+    pub fn tab_playlists_button(&self) -> gtk::ToggleButton {
+        self.imp().tab_playlists_button.get()
+    }
+
+    pub fn tab_artists_button(&self) -> gtk::ToggleButton {
+        self.imp().tab_artists_button.get()
+    }
+
+    pub fn sidebar_stack(&self) -> gtk::Stack {
+        self.imp().sidebar_stack.get()
+    }
+
+    pub fn playlists_stack(&self) -> gtk::Stack {
+        self.imp().playlists_stack.get()
+    }
+
+    pub fn create_playlist_empty_button(&self) -> gtk::Button {
+        self.imp().create_playlist_empty_button.get()
+    }
+
+    pub fn new_playlist_button(&self) -> gtk::Button {
+        self.imp().new_playlist_button.get()
+    }
+
+    pub fn playlists_listbox(&self) -> gtk::ListBox {
+        self.imp().playlists_listbox.get()
+    }
+
+    pub fn playlist_back_button(&self) -> gtk::Button {
+        self.imp().playlist_back_button.get()
+    }
+
+    pub fn playlist_detail_title(&self) -> gtk::Label {
+        self.imp().playlist_detail_title.get()
+    }
+
+    pub fn playlist_add_songs_button(&self) -> gtk::Button {
+        self.imp().playlist_add_songs_button.get()
+    }
+
+    pub fn playlist_play_all_button(&self) -> gtk::Button {
+        self.imp().playlist_play_all_button.get()
+    }
+
+    pub fn playlist_songs_listbox(&self) -> gtk::ListBox {
+        self.imp().playlist_songs_listbox.get()
+    }
+
+    pub fn artists_stack(&self) -> gtk::Stack {
+        self.imp().artists_stack.get()
+    }
+
+    pub fn artists_scrolled(&self) -> gtk::ScrolledWindow {
+        self.imp().artists_scrolled.get()
+    }
+
+    pub fn artists_listbox(&self) -> gtk::ListBox {
+        self.imp().artists_listbox.get()
+    }
+
+    pub fn artists_alpha_bar(&self) -> gtk::Box {
+        self.imp().artists_alpha_bar.get()
+    }
+
+    pub fn artist_back_button(&self) -> gtk::Button {
+        self.imp().artist_back_button.get()
+    }
+
+    pub fn artist_detail_title(&self) -> gtk::Label {
+        self.imp().artist_detail_title.get()
+    }
+
+    pub fn artist_play_all_button(&self) -> gtk::Button {
+        self.imp().artist_play_all_button.get()
+    }
+
+    pub fn artist_songs_listbox(&self) -> gtk::ListBox {
+        self.imp().artist_songs_listbox.get()
     }
 
     pub fn begin_loading(&self) {

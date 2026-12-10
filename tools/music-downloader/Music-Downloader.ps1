@@ -230,10 +230,8 @@ while ($true) {
         $argsList += @("--cookies", $cookieSetting)
     }
 
-    # Crop 16:9 thumbnails to 1:1 square for standard youtube.com links
-    if ($inputStr -notmatch 'music\.youtube\.com') {
-        $argsList += @("--ppa", "ThumbnailsConvertor+ffmpeg_o:-vf crop=ih:ih")
-    }
+    # Ensure crisp 1:1 square cover art for all YouTube & YouTube Music links
+    $argsList += @("--ppa", "ThumbnailsConvertor+ffmpeg_o:-vf scale=w=720:h=720:force_original_aspect_ratio=increase,crop=720:720")
 
     $argsList += $inputStr
 

@@ -61,7 +61,11 @@
 | 🌊 **Interactive Waveform Scrubber** | Generates a live audio waveform via GStreamer for smooth visual seeking. |
 | 🔍 **Live UI Size Presets** | Built-in **UI Size** menu (`Compact 100%`, `Comfortable 120%`, `Large 140%` default, `Extra Large 160%`) — scales text, cover art, waveform, and controls live without restarting. |
 | 🔊 **Independent Persistent Volume & Animated HUD** | Uses GStreamer software volume so track changes never reset to Windows system volume, persists your volume across restarts, and reveals a minimal animated percentage indicator while adjusting. |
-| 🗂️ **Sidebar Playlist Sorting** | Sort your queue directly from the playlist header by **Title (A–Z / Z–A)**, **Artist**, **Album**, or **Duration (Shortest / Longest)** while keeping the active song playing seamlessly. |
+| 🗂️ **Sidebar Tabs: All Songs, Playlists & Artists** | Switch cleanly between your full queue, persistent **Custom Playlists** (create, add/remove tracks, play anytime), and an **Artists** browser with a Contacts-style **A–Z quick-jump bar** and preserved scroll position. |
+| 🔄 **Live Folder Refresh** | Click the **Refresh** button in the sidebar header to instantly scan your active music folder and add newly downloaded songs without interrupting playback. |
+| 🖼️ **Auto Center-Cropped Square Cover Art** | Automatically center-crops widescreen (16:9) thumbnails into crisp `1:1` square album art across both existing and newly added tracks. |
+| 🪟 **Balanced Windowed Mode & Centered Startup** | Opens dead-center on your screen with a well-proportioned windowed layout that fits both sidebar and playback controls, plus highlighted active Repeat states. |
+| 🔽 **Sidebar Playlist Sorting** | Sort your queue directly from the playlist header by **Title (A–Z / Z–A)**, **Artist**, **Album**, or **Duration (Shortest / Longest)** while keeping the active song playing seamlessly. |
 | ⌨️ **Instant Spacebar Play / Pause** | Press `Space` anywhere in the app (outside the search box) to play or pause immediately. |
 | 📦 **Native Windows Setup Installer** | Clean `Amberol-Setup.exe` (~60 MB) with Start Menu & Desktop shortcuts, embedded multi-resolution app icon, and a standard Windows uninstaller. |
 | 🎵 **Broad Audio Format Support** | Plays Opus, FLAC, MP3, M4A/AAC, OGG/Vorbis, WAV, and more via bundled GStreamer plugins with ReplayGain support. |
